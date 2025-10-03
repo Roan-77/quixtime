@@ -8,486 +8,221 @@
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="900"
              d:DataContext="{d:DesignInstance Type=vm:QuizEditorViewModel}">
-    
-    <Border Background="{StaticResource SurfaceBrush}">
-        <Grid Margin="24">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Quiz Bewerken" FontSize="24" FontWeight="Bold" Margin="0,0,0,10"/>
+
+        <!-- Quiz Details -->
+        <Grid Grid.Row="1" Margin="0,0,0,10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-            <!-- Header -->
-            <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,24">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Titel:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding QuizTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,5"/>
 
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="Quiz Editor" Style="{StaticResource TitleStyle}"/>
-                        <TextBlock Text="Maak en bewerk je quiz vragen" 
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   FontSize="16"/>
-                    </StackPanel>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Beschrijving:" VerticalAlignment="Top" Margin="0,5,10,0"/>
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding QuizDescription, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="50" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,5,0,0"/>
+        </Grid>
 
-                    <!-- Save Status Indicator -->
-                    <Border Grid.Column="1" 
-                            Background="{StaticResource SecondaryBrush}" 
-                            CornerRadius="8" 
-                            Padding="4,6"
-                            Height="30"
-                            Visibility="{Binding CanSaveQuiz, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="" FontSize="16" Margin="0,0,8,0"/>
-                            <TextBlock Text="Klaar om op te slaan" 
-                                       Foreground="White" 
-                                       FontWeight="Medium" Width="121"/>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </Border>
+        <!-- Questions and Answers -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-            <!-- Quiz Details -->
-            <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,24">
-                <Grid>
+            <!-- Questions Panel -->
+            <Border Grid.Column="0" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0,0,5,0">
+                <Grid Margin="5">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" 
-                               Text="Quiz Informatie" 
-                               Style="{StaticResource SubtitleStyle}"/>
+                    <TextBlock Grid.Row="0" Text="Vragen" FontWeight="Bold" FontSize="16" Margin="0,0,0,5"/>
+                    
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Questions}" SelectedItem="{Binding SelectedQuestion}" 
+                             Margin="0,0,0,5" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Antwoorden: " FontSize="11" Foreground="Gray"/>
+                                        <TextBlock Text="{Binding Answers.Count}" FontSize="11" Foreground="Gray"/>
+                                        <TextBlock Text="/4" FontSize="11" Foreground="Gray"/>
+                                        
+                                        <TextBlock Text=" - " FontSize="11" Foreground="Gray" Margin="5,0"/>
+                                        
+                                        <TextBlock Text="Tijd: " FontSize="11" Foreground="Gray"/>
+                                        <TextBlock Text="{Binding TimeInSeconds}" FontSize="11" Foreground="Gray"/>
+                                        <TextBlock Text=" sec" FontSize="11" Foreground="Gray"/>
 
-                    <Grid Grid.Row="1" Margin="0,0,0,16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text=" - Afbeelding"
+                                                   Visibility="{Binding ImagePath, Converter={StaticResource ImagePathToVisibilityConverter}}"
+                                                   FontSize="11"
+                                                   Foreground="Gray"
+                                                   Margin="5,0,0,0" />
 
-                        <TextBlock Grid.Column="0" 
-                                   Text="Titel:" 
-                                   VerticalAlignment="Center" 
-                                   FontWeight="Medium"
-                                   Width="100"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBox Grid.Column="1" 
-                                 Text="{Binding QuizTitle, UpdateSourceTrigger=PropertyChanged}" 
-                                 Style="{StaticResource ModernTextBoxStyle}"/>
-                    </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
-                    <Grid Grid.Row="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Column="0" 
-                                   Text="Beschrijving:" 
-                                   VerticalAlignment="Top" 
-                                   FontWeight="Medium"
-                                   Width="100"
-                                   Margin="0,8,0,0"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBox Grid.Column="1" 
-                                 Text="{Binding QuizDescription, UpdateSourceTrigger=PropertyChanged}" 
-                                 Style="{StaticResource ModernTextBoxStyle}"
-                                 Height="80" 
-                                 TextWrapping="Wrap" 
-                                 AcceptsReturn="True" 
-                                 VerticalScrollBarVisibility="Auto"/>
-                    </Grid>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal">
+                        <Button Content="Toevoegen" Command="{Binding AddQuestionCommand}" Width="80" Margin="0,0,5,0"/>
+                        <Button Content="Verwijderen" Command="{Binding DeleteQuestionCommand}" Width="80" Margin="0,0,5,0"/>
+                    </StackPanel>
                 </Grid>
             </Border>
+            
+            <!-- Splitter -->
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" 
+                          Background="LightGray" ShowsPreview="True"/>
 
-            <!-- Main Content Area -->
-            <Grid Grid.Row="2" Margin="0,0,0,24">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- Question Details and Answers Panel -->
+            <Border Grid.Column="2" BorderBrush="#CCCCCC" BorderThickness="1" Margin="5,0,0,0">
+                <Grid Margin="5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-                <!-- Questions Panel -->
-                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,12,0">
-                    <Grid Margin="24">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Vraag Details" FontWeight="Bold" FontSize="16" Margin="0,0,0,5"/>
 
-                        <TextBlock Grid.Row="0" 
-                                   Text="Vragen" 
-                                   Style="{StaticResource SubtitleStyle}"/>
-                        
-                        <ListBox Grid.Row="1" 
-                                 ItemsSource="{Binding Questions}" 
-                                 SelectedItem="{Binding SelectedQuestion}" 
-                                 Margin="0,0,0,16" 
-                                 Background="Transparent"
-                                 BorderThickness="0"
-                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Background="White" 
-                                            BorderBrush="{StaticResource BorderBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="8" 
-                                            Padding="16" 
-                                            Margin="0,0,0,8">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
-                                                        <Setter Property="BorderThickness" Value="2"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Text}" 
-                                                       TextWrapping="Wrap" 
-                                                       FontWeight="Medium"
-                                                       Foreground="{StaticResource TextPrimaryBrush}"
-                                                       Margin="0,0,0,8"/>
-                                            
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
+                    <!-- Empty State -->
+                    <TextBlock Grid.Row="1" Text="Selecteer een vraag of voeg een nieuwe toe" 
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"
+                               Visibility="{Binding SelectedQuestion, Converter={StaticResource NullToVisibilityConverter}}"/>
 
-                                                <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                                    <Border Background="{StaticResource SurfaceBrush}" 
-                                                            CornerRadius="4" 
-                                                            Padding="6,2">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="A:" FontSize="12" Margin="0,0,4,0"/>
-                                                            <TextBlock Text="{Binding Answers.Count}" 
-                                                                       FontSize="12" 
-                                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
-                                                            <TextBlock Text="/4" 
-                                                                       FontSize="12" 
-                                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
-                                                        </StackPanel>
-                                                    </Border>
-                                                </StackPanel>
+                    <!-- Question Editor -->
+                    <ScrollViewer Grid.Row="1" 
+                                  Visibility="{Binding SelectedQuestion, Converter={StaticResource NullToInverseVisibilityConverter}}">
+                        <StackPanel>
+                            <!-- Question Text -->
+                            <TextBlock Text="Vraag Tekst:" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding QuestionText, UpdateSourceTrigger=PropertyChanged}" 
+                                     TextWrapping="Wrap" AcceptsReturn="True" MinHeight="60" Margin="0,0,0,10"/>
 
-                                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                    <Border Background="{StaticResource AccentBrush}" 
-                                                            CornerRadius="4" 
-                                                            Padding="6,2">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="T:" FontSize="12" Margin="0,0,4,0"/>
-                                                            <TextBlock Text="{Binding TimeInSeconds}" 
-                                                                       FontSize="12" 
-                                                                       Foreground="White"/>
-                                                            <TextBlock Text="s" 
-                                                                       FontSize="12" 
-                                                                       Foreground="White"/>
-                                                        </StackPanel>
-                                                    </Border>
+                            <!-- Question Properties -->
+                            <DockPanel Margin="0,0,0,10">
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Text="Tijd (seconden):" FontWeight="Bold" Margin="0,0,0,5"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0" Content="-" Width="30" Command="{Binding DecreaseTimeCommand}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding QuestionTime, UpdateSourceTrigger=PropertyChanged}" 
+                                                Width="50" Margin="5,0,0,0"/>
+                                    </Grid>
+                                </StackPanel>
 
-                                                    <Border Background="{StaticResource PrimaryBrush}" 
-                                                            CornerRadius="4" 
-                                                            Padding="6,2"
-                                                            Margin="4,0,0,0"
-                                                            Visibility="{Binding ImagePath, Converter={StaticResource ImagePathToVisibilityConverter}}">
-                                                        <TextBlock Text="IMG" FontSize="10" Foreground="White"/>
-                                                    </Border>
-                                                </StackPanel>
-                                            </Grid>
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                                <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                    <TextBlock Text="Afbeelding:" FontWeight="Bold" Margin="0,0,0,5"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Selecteer Afbeelding" 
+                                                Command="{Binding SelectImageCommand}" 
+                                                Width="120" 
+                                                Margin="0,0,5,0"
+                                                IsEnabled="{Binding SelectedQuestion, Converter={StaticResource NullToInverseVisibilityConverter}}"/>
+                                        <Button Content="Verwijder" Command="{Binding RemoveImageCommand}" Width="80"
+                                                Visibility="{Binding QuestionImage, Converter={StaticResource NullToInverseVisibilityConverter}}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
 
-                        <StackPanel Grid.Row="2" Orientation="Horizontal">
-                            <Button Content="+ Toevoegen" 
-                                    Command="{Binding AddQuestionCommand}" 
-                                    Style="{StaticResource ModernButtonStyle}"
-                                    Width="120" 
-                                    Margin="0,0,8,0"/>
-                            <Button Content="- Verwijderen" 
-                                    Command="{Binding DeleteQuestionCommand}" 
-                                    Style="{StaticResource DangerButtonStyle}"
-                                    Width="120"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-                
-                <!-- Splitter -->
-                <GridSplitter Grid.Column="1" 
-                              Width="8" 
-                              HorizontalAlignment="Center" 
-                              VerticalAlignment="Stretch" 
-                              Background="Transparent"
-                              ShowsPreview="True"/>
+                            <!-- Image Preview -->
+                            <Border Margin="0,0,0,10" BorderBrush="#CCCCCC" BorderThickness="1" Padding="5"
+                                    Visibility="{Binding QuestionImage, Converter={StaticResource NullToInverseVisibilityConverter}}">
+                                <Image Source="{Binding QuestionImage}" MaxHeight="150" Stretch="Uniform" HorizontalAlignment="Center"/>
+                            </Border>
 
-                <!-- Question Details Panel -->
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Margin="12,0,0,0">
-                    <Grid Margin="24">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
+                            <!-- Apply Changes Button -->
+                            <Button Content="Wijzigingen Toepassen" Command="{Binding EditQuestionCommand}" 
+                                    Margin="0,0,0,15" HorizontalAlignment="Left" Width="150"/>
 
-                        <TextBlock Grid.Row="0" 
-                                   Text="Vraag Details" 
-                                   Style="{StaticResource SubtitleStyle}"/>
+                            <!-- Answers Section -->
+                            <TextBlock Text="Antwoorden (4 vereist):" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <TextBlock Text="Selecteer het juiste antwoord door het vinkje aan te zetten" 
+                                      Foreground="Gray" Margin="0,0,0,5"/>
 
-                        <!-- Empty State -->
-                        <StackPanel Grid.Row="1" 
-                                    HorizontalAlignment="Center" 
-                                    VerticalAlignment="Center"
-                                    Visibility="{Binding SelectedQuestion, Converter={StaticResource NullToVisibilityConverter}}">
-                            <TextBlock Text="" 
-                                       FontSize="48" 
-                                       HorizontalAlignment="Center" 
-                                       Margin="0,0,0,16"
-                                       Foreground="{StaticResource TextMutedBrush}"/>
-                            <TextBlock Text="Selecteer een vraag" 
-                                       HorizontalAlignment="Center" 
-                                       FontSize="18"
-                                       FontWeight="Medium"
-                                       Foreground="{StaticResource TextMutedBrush}"
-                                       Margin="0,0,0,8"/>
-                            <TextBlock Text="of voeg een nieuwe toe" 
-                                       HorizontalAlignment="Center" 
-                                       Foreground="{StaticResource TextMutedBrush}"/>
-                        </StackPanel>
-
-                        <!-- Question Editor -->
-                        <ScrollViewer Grid.Row="1" 
-                                      Visibility="{Binding SelectedQuestion, Converter={StaticResource NullToInverseVisibilityConverter}}">
-                            <StackPanel>
-                                <!-- Question Text -->
-                                <TextBlock Text="Vraag Tekst" 
-                                           FontWeight="SemiBold" 
-                                           Foreground="{StaticResource TextPrimaryBrush}"
-                                           Margin="0,0,0,8"/>
-                                <TextBox Text="{Binding QuestionText, UpdateSourceTrigger=PropertyChanged}" 
-                                         Style="{StaticResource ModernTextBoxStyle}"
-                                         TextWrapping="Wrap" 
-                                         AcceptsReturn="True" 
-                                         MinHeight="80" 
-                                         Margin="0,0,0,20"/>
-
-                                <!-- Question Properties -->
-                                <Grid Margin="0,0,0,20">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- Time Setting -->
-                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                        <TextBlock Text="Tijd (seconden)" 
-                                                   FontWeight="SemiBold" 
-                                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                                   Margin="0,0,0,8"/>
-                                        <Grid>
+                            <!-- Answer List -->
+                            <ItemsControl ItemsSource="{Binding Answers}" Margin="0,0,0,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,5">
                                             <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <Button Grid.Column="0" 
-                                                    Content="-" 
-                                                    Command="{Binding DecreaseTimeCommand}"
-                                                    Style="{StaticResource OutlineButtonStyle}"
-                                                    Width="40" Height="40"/>
-                                            <TextBox Grid.Column="1" 
-                                                     Text="{Binding QuestionTime, UpdateSourceTrigger=PropertyChanged}" 
-                                                     Style="{StaticResource ModernTextBoxStyle}"
-                                                     TextAlignment="Center"
-                                                     Margin="8,0"/>
-                                            <Button Grid.Column="2" 
-                                                    Content="+" 
-                                                    Command="{Binding IncreaseTimeCommand}"
-                                                    Style="{StaticResource OutlineButtonStyle}"
-                                                    Width="40" Height="40"/>
+
+                                            <TextBlock Grid.Column="0" 
+                                                       Text="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type ItemsControl}}, 
+                                                              Path=ItemsSource.IndexOf}" 
+                                                       Width="20" TextAlignment="Center" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            
+                                            <CheckBox Grid.Column="1" IsChecked="{Binding IsCorrect}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            
+                                            <TextBox Grid.Column="2" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" 
+                                                    Margin="0,0,5,0"/>
+                                            
+                                            <Button Grid.Column="3" Content="X" Width="25" Height="25"
+                                                   Command="{Binding DataContext.DeleteAnswerCommand, 
+                                                            RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                                         </Grid>
-                                    </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
 
-                                    <!-- Image Setting -->
-                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                        <TextBlock Text="Afbeelding" 
-                                                   FontWeight="SemiBold" 
-                                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                                   Margin="0,0,0,8"/>
-                                        <StackPanel>
-                                            <Button Content="Selecteer Afbeelding" 
-                                                    Command="{Binding SelectImageCommand}" 
-                                                    Style="{StaticResource OutlineButtonStyle}"
-                                                    Margin="0,0,0,8"
-                                                    IsEnabled="{Binding SelectedQuestion, Converter={StaticResource NullToInverseVisibilityConverter}}"/>
-                                            <Button Content="Verwijder" 
-                                                    Command="{Binding RemoveImageCommand}" 
-                                                    Style="{StaticResource DangerButtonStyle}"
-                                                    Visibility="{Binding QuestionImage, Converter={StaticResource NullToInverseVisibilityConverter}}"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Grid>
+                            <!-- Add Answer Button -->
+                            <Button Content="Voeg Antwoord Toe" Command="{Binding AddAnswerCommand}" 
+                                   IsEnabled="{Binding CanAddAnswer}" Width="150" HorizontalAlignment="Left"/>
 
-                                <!-- Image Preview -->
-                                <Border Margin="0,0,0,20" 
-                                        Style="{StaticResource CardStyle}"
-                                        Padding="12"
-                                        Visibility="{Binding QuestionImage, Converter={StaticResource NullToInverseVisibilityConverter}}">
-                                    <Image Source="{Binding QuestionImage}" 
-                                           MaxHeight="150" 
-                                           Stretch="Uniform" 
-                                           HorizontalAlignment="Center"/>
-                                </Border>
-
-                                <!-- Apply Changes Button -->
-                                <Button Content="Wijzigingen Toepassen" 
-                                        Command="{Binding EditQuestionCommand}" 
-                                        Style="{StaticResource SecondaryButtonStyle}"
-                                        Margin="0,0,0,24" 
-                                        HorizontalAlignment="Stretch"/>
-
-                                <!-- Answers Section -->
-                                <TextBlock Text="Antwoorden (4 vereist)" 
-                                           FontWeight="SemiBold" 
-                                           Foreground="{StaticResource TextPrimaryBrush}"
-                                           Margin="0,0,0,8"/>
-                                <TextBlock Text="Vink het juiste antwoord aan" 
-                                           Foreground="{StaticResource TextSecondaryBrush}" 
-                                           FontSize="14"
-                                           Margin="0,0,0,16"/>
-
-                                <!-- Answer List -->
-                                <ItemsControl ItemsSource="{Binding Answers}" Margin="0,0,0,16">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Style="{StaticResource CardStyle}" 
-                                                    Padding="16" 
-                                                    Margin="0,0,0,8">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <Border Grid.Column="0" 
-                                                            Background="{StaticResource PrimaryBrush}" 
-                                                            CornerRadius="12" 
-                                                            Width="24" Height="24"
-                                                            Margin="0,0,12,0">
-                                                        <TextBlock Foreground="White" 
-                                                                   FontWeight="Bold"
-                                                                   HorizontalAlignment="Center"
-                                                                   VerticalAlignment="Center">
-                                                            <TextBlock.Text>
-                                                                <MultiBinding Converter="{StaticResource ItemIndexConverter}">
-                                                                    <Binding />
-                                                                    <Binding Path="DataContext.Answers" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
-                                                                </MultiBinding>
-                                                            </TextBlock.Text>
-                                                        </TextBlock>
-                                                    </Border>
-                                                    
-                                                    <CheckBox Grid.Column="1" 
-                                                              IsChecked="{Binding IsCorrect}" 
-                                                              VerticalAlignment="Center" 
-                                                              Margin="0,0,12,0"/>
-                                                    
-                                                    <TextBox Grid.Column="2" 
-                                                             Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" 
-                                                             Style="{StaticResource ModernTextBoxStyle}"
-                                                             Margin="0,0,12,0"/>
-                                                    
-                                                    <Button Grid.Column="3" 
-                                                            Content="X" 
-                                                            Command="{Binding DataContext.DeleteAnswerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                            Style="{StaticResource DangerButtonStyle}"
-                                                            Width="32" Height="32"/>
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-
-                                <!-- Add Answer Button -->
-                                <Button Content="+ Voeg Antwoord Toe" 
-                                        Command="{Binding AddAnswerCommand}" 
-                                        Style="{StaticResource OutlineButtonStyle}"
-                                        IsEnabled="{Binding CanAddAnswer}" 
-                                        HorizontalAlignment="Stretch"
-                                        Margin="0,0,0,16"/>
-
-                                <!-- Warning Message -->
-                                <Border Background="#FEF3C7" 
-                                        BorderBrush="{StaticResource AccentBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6" 
-                                        Padding="12"
-                                        Visibility="{Binding HasRequiredAnswers, Converter={StaticResource BoolToInverseVisibilityConverter}}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="!" FontSize="16" Margin="0,0,8,0"/>
-                                        <TextBlock Text="Elke vraag moet precies 4 antwoorden hebben!" 
-                                                   Foreground="{StaticResource AccentBrush}"
-                                                   FontWeight="Medium"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
-            </Grid>
-
-            <!-- Bottom Actions -->
-            <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="24">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    
-                    <!-- Save Warning -->
-                    <Border Grid.Column="0" 
-                            Background="#FEE2E2" 
-                            BorderBrush="{StaticResource DangerBrush}"
-                            BorderThickness="1"
-                            CornerRadius="6" 
-                            Padding="12"
-                            Margin="0,0,16,0"
-                            VerticalAlignment="Center"
-                            Visibility="{Binding CanSaveQuiz, Converter={StaticResource BoolToInverseVisibilityConverter}}">
-                        <StackPanel Orientation="Horizontal">
-
-                            <TextBlock Text="Elke vraag moet precies 4 antwoorden hebben om op te slaan!" 
-                                       Foreground="{StaticResource DangerBrush}"
-                                       FontWeight="Medium"/>
+                            <TextBlock Text="Let op: Alle vragen moeten precies 4 antwoorden hebben!" 
+                                      Foreground="Red" Margin="0,10,0,0" 
+                                      Visibility="{Binding HasRequiredAnswers, Converter={StaticResource BoolToInverseVisibilityConverter}}"/>
                         </StackPanel>
-                    </Border>
-                    
-                    <!-- Action Buttons -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Button Content="Annuleren" 
-                                Command="{Binding CancelCommand}" 
-                                Style="{StaticResource OutlineButtonStyle}"
-                                Width="120" Height="40" 
-                                Margin="0,0,12,0"/>
-                        <Button Content="Opslaan" 
-                                Command="{Binding SaveQuizCommand}" 
-                                Style="{StaticResource ModernButtonStyle}"
-                                Width="120" Height="40"/>
-                    </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </Border>
         </Grid>
-    </Border>
+
+        <!-- Bottom Buttons -->
+        <Grid Grid.Row="3" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <TextBlock Grid.Column="0" 
+                       Text="Let op: Om een quiz op te slaan moet elke vraag precies 4 antwoorden hebben!" 
+                       Foreground="Red" VerticalAlignment="Center"
+                       Visibility="{Binding CanSaveQuiz, Converter={StaticResource BoolToInverseVisibilityConverter}}"/>
+            
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Annuleren" Command="{Binding CancelCommand}" Width="100" Height="30" Margin="0,0,10,0"/>
+                <Button Content="Opslaan" Command="{Binding SaveQuizCommand}" Width="100" Height="30"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
 </UserControl>

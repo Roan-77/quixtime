@@ -6,14 +6,8 @@
         xmlns:local="clr-namespace:Quiztime"
         xmlns:converters="clr-namespace:Quiztime.Converters"
         mc:Ignorable="d"
-        Title="QuizTime - Quiz Management System" 
-        Height="700" Width="1200"
-        MinHeight="600" MinWidth="900"
-        WindowStartupLocation="CenterScreen"
-        Background="{StaticResource SurfaceBrush}">
-    
+        Title="Quiztime" Height="600" Width="900">
     <Window.Resources>
-        <!-- Local converters (these are also available globally now) -->
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <converters:BoolToInverseVisibilityConverter x:Key="BoolToInverseVisibilityConverter"/>
         <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
@@ -21,63 +15,8 @@
         <converters:BoolToQuizStatusConverter x:Key="BoolToQuizStatusConverter"/>
         <converters:TimeToColorConverter x:Key="TimeToColorConverter"/>
         <converters:BoolToCorrectAnswerBorderConverter x:Key="BoolToCorrectAnswerBorderConverter"/>
-
-        <!-- Font Family for better icon/emoji support -->
-        <FontFamily x:Key="IconFont">Segoe UI Emoji, Segoe UI Symbol, Segoe UI, Arial Unicode MS</FontFamily>
     </Window.Resources>
-
-    <Border Background="{StaticResource SurfaceBrush}" 
-            CornerRadius="0">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <!-- Title Bar/Header (optional for branding) -->
-            <Border Grid.Row="0" 
-                    Background="{StaticResource PrimaryBrush}" 
-                    Padding="24,12"
-                    Visibility="Collapsed">
-                <Border.Effect>
-                    <DropShadowEffect Color="Black" Opacity="0.1" BlurRadius="4" ShadowDepth="2"/>
-                </Border.Effect>
-                
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="●" FontSize="24" Margin="0,0,8,0" FontFamily="{StaticResource IconFont}" Foreground="#F59E0B"/>
-                        <TextBlock Text="QuizTime" 
-                                   FontSize="20" 
-                                   FontWeight="Bold" 
-                                   Foreground="White"
-                                   VerticalAlignment="Center"/>
-                        <TextBlock Text="Quiz Management System" 
-                                   FontSize="14" 
-                                   Foreground="#E2E8F0"
-                                   VerticalAlignment="Center"
-                                   Margin="12,0,0,0"/>
-                    </StackPanel>
-
-                    <TextBlock Grid.Column="1" 
-                               Text="v1.0" 
-                               FontSize="12" 
-                               Foreground="#94A3B8"
-                               VerticalAlignment="Center"/>
-                </Grid>
-            </Border>
-
-            <!-- Main Content Area -->
-            <ContentPresenter Grid.Row="1" Content="{Binding ElementName=MainContentGrid, Path=Children[0]}"/>
-            
-            <!-- This grid will hold the content set by NavigationService -->
-            <Grid x:Name="MainContentGrid" Grid.Row="1">
-                <!-- Content will be set by NavigationService -->
-            </Grid>
-        </Grid>
-    </Border>
+    <Grid>
+        <!-- Content will be set by NavigationService -->
+    </Grid>
 </Window>

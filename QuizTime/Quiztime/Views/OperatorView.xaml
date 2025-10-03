@@ -1,0 +1,227 @@
+﻿<UserControl x:Class="Quiztime.Views.OperatorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Quiztime.Views"
+             xmlns:vm="clr-namespace:Quiztime.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800"
+             d:DataContext="{d:DesignInstance Type=vm:OperatorViewModel}">
+    
+    <Border Background="{StaticResource SurfaceBrush}">
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header Section -->
+            <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,24">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" 
+                               Text="{Binding Quiz.Title}" 
+                               Style="{StaticResource TitleStyle}"
+                               Margin="0,0,0,8"/>
+
+                    <!-- Quiz Status Bar -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Status Badge -->
+                        <Border Grid.Column="0" Style="{StaticResource StatusBadgeStyle}" Margin="0,0,16,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Margin="0,0,8,0">
+                                    <Ellipse.Fill>
+                                        <SolidColorBrush Color="{Binding IsQuizActive, Converter={StaticResource BoolToStatusColorConverter}}"/>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <TextBlock Text="{Binding IsQuizActive, Converter={StaticResource BoolToQuizStatusConverter}}" 
+                                           Foreground="White" FontWeight="Medium"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Current Question Info -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="{StaticResource SurfaceBrush}" 
+                                    CornerRadius="6" 
+                                    Padding="12,6" 
+                                    Margin="0,0,12,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Q" FontSize="16" Margin="0,0,8,0" Style="{StaticResource IconStyle}" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding CurrentQuestion.Text}" 
+                                               FontWeight="Medium" 
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               MaxWidth="200"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Timer Display -->
+                        <Border Grid.Column="2" 
+                                Background="{StaticResource AccentBrush}" 
+                                CornerRadius="8" 
+                                Padding="16,8">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="⏰" FontSize="18" Margin="0,0,8,0" Style="{StaticResource IconStyle}"/>
+                                <TextBlock Text="{Binding RemainingTime}" 
+                                           FontSize="20" 
+                                           FontWeight="Bold" 
+                                           Foreground="White"/>
+                                <TextBlock Text="s" 
+                                           FontSize="14" 
+                                           Foreground="White" 
+                                           VerticalAlignment="Bottom"
+                                           Margin="2,0,0,2"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Current Question Display -->
+            <Border Grid.Row="2" 
+                    Style="{StaticResource CardStyle}" 
+                    Padding="24" 
+                    Margin="0,0,0,24"
+                    Visibility="{Binding IsQuizActive, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" 
+                               Text="Huidige Vraag" 
+                               Style="{StaticResource SubtitleStyle}"/>
+                    
+                    <ScrollViewer Grid.Row="1">
+                        <StackPanel>
+                            <!-- Question Text -->
+                            <Border Background="{StaticResource SurfaceBrush}" 
+                                    CornerRadius="8" 
+                                    Padding="20" 
+                                    Margin="0,0,0,20">
+                                <TextBlock Text="{Binding CurrentQuestion.Text}" 
+                                           FontSize="18" 
+                                           TextWrapping="Wrap" 
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           LineHeight="24"/>
+                            </Border>
+                            
+                            <!-- Answer Options -->
+                            <TextBlock Text="Antwoordopties:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       Margin="0,0,0,12"/>
+                            
+                            <ItemsControl ItemsSource="{Binding CurrentQuestion.Answers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="White" 
+                                                BorderThickness="2" 
+                                                CornerRadius="8" 
+                                                Padding="16" 
+                                                Margin="0,0,0,8">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding DataContext.IsShowingAnswer, 
+                                                                           RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                                          Value="True"/>
+                                                                <Condition Binding="{Binding IsCorrect}" Value="True"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="BorderBrush" Value="{StaticResource SecondaryBrush}"/>
+                                                            <Setter Property="Background" Value="#F0FDF4"/>
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                
+                                                <!-- Correct Answer Indicator -->
+                                                <Border Grid.Column="0" 
+                                                        Background="{StaticResource SecondaryBrush}"
+                                                        CornerRadius="12"
+                                                        Width="24" Height="24"
+                                                        Margin="0,0,12,0"
+                                                        Visibility="{Binding DataContext.IsShowingAnswer, 
+                                                                   RelativeSource={RelativeSource AncestorType=UserControl}, 
+                                                                   Converter={StaticResource BoolToVisibilityConverter}}">
+                                                    <TextBlock Text="✓" 
+                                                               Foreground="White" 
+                                                               FontWeight="Bold"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               Style="{StaticResource IconStyle}"/>
+                                                </Border>
+                                                
+                                                <TextBlock Grid.Column="1" 
+                                                           Text="{Binding Text}" 
+                                                           TextWrapping="Wrap"
+                                                           FontSize="16"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Control Buttons -->
+            <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="24">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="▶ Start Quiz" 
+                            Command="{Binding StartQuizCommand}" 
+                            Style="{StaticResource ModernButtonStyle}"
+                            Width="140" Height="40" 
+                            Margin="0,0,12,0"
+                            Visibility="{Binding IsQuizActive, Converter={StaticResource BoolToInverseVisibilityConverter}}"/>
+                    
+                    <Button Content="👁 Toon Antwoord" 
+                            Command="{Binding ShowAnswerCommand}" 
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Width="160" Height="40" 
+                            Margin="0,0,12,0"
+                            Visibility="{Binding IsQuizActive, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    
+                    <Button Content="➤ Volgende Vraag" 
+                            Command="{Binding NextQuestionCommand}" 
+                            Style="{StaticResource ModernButtonStyle}"
+                            Width="160" Height="40" 
+                            Margin="0,0,12,0"
+                            Visibility="{Binding IsQuizActive, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    
+                    <Button Content="⏹ Beëindig Quiz" 
+                            Command="{Binding EndQuizCommand}" 
+                            Style="{StaticResource DangerButtonStyle}"
+                            Width="150" Height="40"
+                            Visibility="{Binding IsQuizActive, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

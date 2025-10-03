@@ -1,0 +1,233 @@
+<UserControl x:Class="Quiztime.Views.QuizListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Quiztime.Views"
+             xmlns:vm="clr-namespace:Quiztime.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800"
+             d:DataContext="{d:DesignInstance Type=vm:QuizListViewModel}">
+    
+    <Border Background="{StaticResource SurfaceBrush}">
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header Section -->
+            <Grid Grid.Row="0" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Quiz Bibliotheek" Style="{StaticResource TitleStyle}"/>
+                    <TextBlock Text="Beheer en start je quizzen" 
+                               Style="{StaticResource SubtitleStyle}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               FontSize="16" FontWeight="Normal"/>
+                </StackPanel>
+
+                <Button Grid.Column="1" 
+                        Content="+ Nieuwe Quiz" 
+                        Command="{Binding CreateQuizCommand}" 
+                        Style="{StaticResource ModernButtonStyle}"
+                        Width="150" Height="40" 
+                        VerticalAlignment="Top"/>
+            </Grid>
+
+            <!-- Stats Cards -->
+            <Grid Grid.Row="1" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Total Quizzes Card -->
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="20" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Quizzes.Count}" 
+                                   FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+                        <TextBlock Text="Totaal Quizzen" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="14"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Selected Quiz Info -->
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="20" Margin="8,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding SelectedQuiz.Questions.Count, FallbackValue=0}" 
+                                   FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="{StaticResource SecondaryBrush}"/>
+                        <TextBlock Text="Vragen Geselecteerd" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="14"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Action Hint -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="20" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Klaar om" 
+                                   FontSize="16" 
+                                   FontWeight="Bold" 
+                                   Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="te spelen!" 
+                                   FontSize="16" 
+                                   FontWeight="Bold" 
+                                   Foreground="{StaticResource AccentBrush}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Quiz List -->
+            <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="0" Margin="0,0,0,24">
+                <DataGrid ItemsSource="{Binding Quizzes}" 
+                          SelectedItem="{Binding SelectedQuiz}"
+                          Style="{StaticResource ModernDataGridStyle}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          RowHeight="60"
+                          CanUserReorderColumns="False"
+                          CanUserResizeRows="False">
+                    
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="16,12"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Padding" Value="16,8"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#F1F5F9"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.CellStyle>
+
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Quiz" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="16,8">
+                                        <TextBlock Text="{Binding Title}" 
+                                                   FontSize="16" 
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="{Binding Description}" 
+                                                   FontSize="14" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Vragen" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource PrimaryBrush}" 
+                                            CornerRadius="12" 
+                                            Padding="8,4"
+                                            HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding Questions.Count}" 
+                                                   Foreground="White" 
+                                                   FontWeight="Bold"
+                                                   HorizontalAlignment="Center"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Laatst Gewijzigd" Width="180">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="16,8">
+                                        <TextBlock Text="{Binding LastModifiedDate, StringFormat={}{0:dd MMM yyyy}}" 
+                                                   FontSize="14" 
+                                                   FontWeight="Medium"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="{Binding LastModifiedDate, StringFormat={}{0:HH:mm}}" 
+                                                   FontSize="12" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Action Buttons -->
+            <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="24">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Selection Info -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="{StaticResource SurfaceBrush}" 
+                                CornerRadius="6" 
+                                Padding="12,6"
+                                Visibility="{Binding SelectedQuiz, Converter={StaticResource NullToInverseVisibilityConverter}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="" FontSize="16" Margin="0,0,8,0" Style="{StaticResource IconStyle}"/>
+                                <TextBlock Text="{Binding SelectedQuiz.Title}" 
+                                           FontWeight="Medium" 
+                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text=" geselecteerd" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="4,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Action Buttons -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Content="Quiz Starten" 
+                                Command="{Binding PlayQuizCommand}" 
+                                Style="{StaticResource ModernButtonStyle}"
+                                Width="100" Height="40" 
+                                Margin="0,0,12,0"/>
+                        
+                        <Button Content="Bewerken" 
+                                Command="{Binding EditQuizCommand}" 
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Width="100" Height="40" 
+                                Margin="0,0,12,0"/>
+                        
+                        <Button Content="Verwijderen" 
+                                Command="{Binding DeleteQuizCommand}" 
+                                Style="{StaticResource DangerButtonStyle}"
+                                Width="100" Height="40"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>
